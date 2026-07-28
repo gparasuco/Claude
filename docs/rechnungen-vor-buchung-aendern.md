@@ -57,7 +57,33 @@ Wichtig:
   Vorerfassung (MIR7), ERS oder EDI vorliegt, wenn die Logik nur für Teile
   davon gelten soll.
 
-Beispiel: [`abap/zcl_im_invoice_update.abap`](../abap/zcl_im_invoice_update.abap)
+Beispiele:
+[`abap/zcl_im_invoice_update.abap`](../abap/zcl_im_invoice_update.abap) (allgemein),
+[`abap/zcl_im_inv_upd_bvtyp.abap`](../abap/zcl_im_inv_upd_bvtyp.abap) (Partnerbanktyp aus Zahlweg und Währung ableiten)
+
+### 2.1 Beispielregel: Zahlweg `Q` + Währung `EUR` → Partnerbanktyp `EURQ`
+
+Typischer Fall für eine Ableitung im Hintergrund: Der Partnerbanktyp
+(`RBKP-BVTYP`) entscheidet, welches Bankkonto des Lieferanten der Zahllauf
+(F110) zieht. Er wird beim Buchen in den FI-Beleg übernommen (`BSEG-BVTYP`).
+
+Beachten:
+
+- Der Zahlweg wird nur aus `RBKP-ZLSCH` gelesen. `LFB1-ZWELS` ist eine Liste
+  *zulässiger* Zahlwege (z. B. `QUS`), kein Einzelwert – daraus lässt sich
+  nicht ableiten, dass tatsächlich mit `Q` gezahlt wird.
+- Bei abweichendem Zahlungsempfänger (`RBKP-LIFRE`) zählt dessen Stamm, denn
+  dort liegen die Bankverbindungen, die der Zahllauf verwendet.
+- `EURQ` muss in `LFBK` zum Lieferanten existieren. Fehlt der Eintrag, ist das
+  ein Stammdatenthema: Zahlsperre setzen und protokollieren, statt den Beleg
+  ohne Partnerbanktyp durchlaufen zu lassen – er würde sonst im Zahllauf
+  wieder ausgesteuert.
+- Einmallieferanten (`LFA1-XCPDK`) haben keine Bankverbindung im Stamm, die
+  Regel greift dort nicht.
+- Für FI-Rechnungen (FB60) greift `INVOICE_UPDATE` nicht. Dieselbe Regel dort
+  als Substitution, Aufrufzeitpunkt 0002: Bedingung `BSEG-KOART = 'K' AND
+  BSEG-ZLSCH = 'Q' AND BKPF-WAERS = 'EUR'`, Substitution `BSEG-BVTYP = 'EURQ'`.
+  `BVTYP` muss dafür in `GB01` als substituierbar freigeschaltet sein.
 
 ---
 
