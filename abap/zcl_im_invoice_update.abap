@@ -7,21 +7,26 @@
 *& Anlage: SE19 -> Neu -> Klassisches BAdI -> INVOICE_UPDATE
 *&         Implementierung ZIM_INVOICE_UPDATE, Klasse ZCL_IM_INVOICE_UPDATE
 *&
-*& Hinweis zur Signatur: Die Parameternamen von CHANGE_AT_SAVE sind
-*& release-abhaengig. Vor der Umsetzung in SE18 -> Interface
-*& IF_EX_INVOICE_UPDATE -> Methode CHANGE_AT_SAVE gegen das eigene
-*& Release pruefen. Der Aufbau unten entspricht ECC 6.0.
+*& !!! SIGNATUR-WARNUNG !!!
+*& Die Parameternamen unten (ch_rbkpv, ch_rseg, im_trtyp) sind
+*& PLATZHALTER und entsprechen NICHT zwingend dem, was das eigene
+*& Release uebergibt. Vor dem Einbau die echte Signatur ablesen:
+*&
+*&   SE18 -> BAdI INVOICE_UPDATE -> Reiter "Interface"
+*&        -> Doppelklick CHANGE_AT_SAVE -> Parameterliste
+*&   oder SE24 -> IF_EX_INVOICE_UPDATE
+*&
+*& Entscheidend ist, welche Parameter CHANGING sind - nur die lassen
+*& sich ueberhaupt aendern. Ist der Rechnungskopf im eigenen Release nur
+*& IMPORTING, muss die Aenderung ueber einen anderen Punkt laufen
+*& (Substitution auf BSEG, BTE 00001120, AC_DOCUMENT).
+*& Vorgehen dafuer siehe zcl_im_inv_upd_bvtyp.abap: Regel in eine eigene
+*& Klasse auslagern, im Aufrufpunkt nur das Feldmapping belassen.
 *&---------------------------------------------------------------------*
 
 METHOD if_ex_invoice_update~change_at_save.
 *"----------------------------------------------------------------------
-*" Typische Signatur (ECC 6.0):
-*"  IMPORTING  im_rbkpv    TYPE mrm_rbkpv     " Rechnungskopf, Sicht
-*"             im_trtyp    TYPE trtyp         " A=Anzeigen H=Anlegen V=Aendern
-*"             ti_rseg     TYPE mmcr_trseg    " Positionen, Original
-*"             ti_drseg    TYPE mmcr_tdrseg   " Positionen mit Bestellbezug
-*"  CHANGING   ch_rbkpv    TYPE mrm_rbkpv     " Kopf, aenderbar
-*"             ch_rseg     TYPE mmcr_trseg    " Positionen, aenderbar
+*"  Parameternamen = Platzhalter, siehe Signatur-Warnung oben
 *"----------------------------------------------------------------------
 
   DATA: ls_rseg   TYPE rseg,

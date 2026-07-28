@@ -45,6 +45,21 @@ Methoden in der Reihenfolge des Aufrufs beim Sichern:
 | `CHANGE_IN_UPDATE` | im Verbuchungsbaustein | nur eigene Z-Tabellen, **kein** COMMIT WORK |
 | `ACCOUNTING_ITEM` | beim Aufbau der FI-Positionen | Kontierung des Folgeblegs |
 
+**Signatur vor dem Einbau ablesen, nicht aus Beispielen übernehmen.** Die
+Parameternamen von `CHANGE_AT_SAVE` unterscheiden sich je Release, und
+entscheidend ist, welche Parameter überhaupt `CHANGING` sind – nur die lassen
+sich ändern. In `SE18` → BAdI `INVOICE_UPDATE` → Reiter *Interface* →
+Doppelklick auf die Methode steht die tatsächliche Liste. Ist der Rechnungskopf
+im eigenen Release nur `IMPORTING`, lässt sich `RBKP-BVTYP` & Co. hier nicht
+setzen – dann führt der Weg über Substitution auf `BSEG`, BTE `00001120` oder
+`AC_DOCUMENT`.
+
+Praktische Konsequenz: die Fachlogik gehört in eine eigene Z-Klasse, die nur
+mit Werten arbeitet (siehe [`abap/zcl_fi_bvtyp_regel.abap`](../abap/zcl_fi_bvtyp_regel.abap)).
+Im Erweiterungspunkt bleibt dann nur das Feldmapping – der einzige Teil, der
+release- und aufrufpunktabhängig ist – und die Regel ist mit ABAP Unit testbar,
+ohne einen Beleg zu buchen.
+
 Wichtig:
 
 - Kein `COMMIT WORK` / `ROLLBACK WORK`, kein `CALL SCREEN`, keine Dialogmeldung
