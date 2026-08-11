@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zugferd-tool"
+version = "1.0.0"
+description = "Verbindet eine PDF-Rechnung mit einer CII-XML zu einem ZUGFeRD-/Factur-X-Hybrid-PDF"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["pikepdf>=8"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+zugferd = "zugferd.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["zugferd*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

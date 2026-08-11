@@ -17,6 +17,8 @@ bevor der Beleg gebucht wird** – also im Dialog (MIRO, FB60), im Batch/Sammell
 | [`abap/zggbs000_substitution_u100.abap`](abap/zggbs000_substitution_u100.abap) | Substitution (GGB1) mit Exit im Formpool `RGGBS000` |
 | [`abap/zxm06u_edi_invoic.abap`](abap/zxm06u_edi_invoic.abap) | EDI-Eingang INVOIC: IDoc-Daten vor der Verbuchung anreichern/korrigieren |
 | [`abap/zrv60afzz_userexit.abap`](abap/zrv60afzz_userexit.abap) | SD-Faktura (VF01/VF04): `USEREXIT_FILL_VBRK_VBRP` |
+| [`docs/zugferd-hybrid-rechnung.md`](docs/zugferd-hybrid-rechnung.md) | Ausgangsseite: aus PDF + CII-XML eine ZUGFeRD-/Factur-X-Rechnung bauen |
+| [`tools/zugferd/`](tools/zugferd/README.md) | Kommandozeilenwerkzeug dazu (`zugferd build/check/inspect`, Python + pikepdf) |
 
 ## Kurzfassung – welcher Punkt wofür
 
@@ -29,6 +31,22 @@ bevor der Beleg gebucht wird** – also im Dialog (MIRO, FB60), im Batch/Sammell
 - **EDI-Eingangsrechnung**: möglichst schon im IDoc-Eingang korrigieren
   (Erweiterung `MRMH0002`), nicht erst im Buchungsbaustein.
 - **SD-Ausgangsrechnung** (VF01/VF04): `RV60AFZZ`/`RV60AFZB` und VOFM-Kopierroutinen.
+
+## Ausgangsseite: ZUGFeRD-Rechnungen erzeugen
+
+Ergänzend zum Rechnungseingang enthält das Repository ein Werkzeug für die
+Ausgangsseite: [`tools/zugferd/`](tools/zugferd/README.md) führt ein
+Rechnungs-PDF und eine CII-XML zu einer ZUGFeRD-/Factur-X-konformen
+Hybrid-Rechnung zusammen (Anhang, `/AF`, XMP, PDF/A-3-Kennung, OutputIntent).
+
+```bash
+cd tools/zugferd && pip install -r requirements.txt
+python3 -m zugferd build rechnung.pdf rechnung.xml -o zugferd.pdf
+python3 -m zugferd inspect zugferd.pdf
+```
+
+Hintergrund, SAP-Bezug und Fallstricke:
+[`docs/zugferd-hybrid-rechnung.md`](docs/zugferd-hybrid-rechnung.md).
 
 ## Vor dem Einsatz beachten
 

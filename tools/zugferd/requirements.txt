@@ -1,0 +1,5 @@
+# Laufzeit
+pikepdf>=8
+
+# Tests
+pytest>=7
